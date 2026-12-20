@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TOP GUN - FC 網頁致敬版</title>
+  <style>
+    /* 引入復古等寬字體風格 */
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@500;700;900&display=swap');
+
+    :root {
+      --cabinet-bg: #111318;
+      --cabinet-border: #2a2f3a;
+      --screen-bg: #000000;
+      --nes-blue: #3cbcfc;
+      --nes-red: #f83800;
+      --nes-yellow: #f8d878;
+      --nes-green: #00e800;
+      --text-light: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background: radial-gradient(circle at top, #1f2430 0%, #0d0f14 70%, #050608 100%);
+      color: var(--text-light);
+      font-family: 'Press Start 2P', 'Noto Sans TC', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* 街機外框容器 */
+    .cabinet {
+      width: 100%;
+      max-width: 780px;
+      background: linear-gradient(145deg, #252a34, #14171d);
+      border: 4px solid #394150;
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.85),
+        inset 0 2px 4px rgba(255, 255, 255, 0.12);
+    }
+
+    /* 頂部標題與控制列 */
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 4px 6px;
+      border-bottom: 2px solid #323947;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--nes-yellow);
+      text-shadow: 2px 2px 0 #8a1c00;
+    }
+
+    .brand span.badge {
+      background: #c81e1e;
+      color: #fff;
+      font-size: 9px;
+      padding: 3px 6px;
+      border-radius: 4px;
+      border: 1px solid #ff8c8c;
+      text-shadow: none;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ctrl-chip {
+      background: #1a1f29;
+      color: #d1d5db;
+      border: 2px solid #4b5563;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .ctrl-chip:hover {
+      background: #2c3444;
+      border-color: var(--nes-blue);
+      color: #fff;
+    }
+
+    .ctrl-chip.active {
+      background: #0f3a4d;
+      border-color: var(--nes-blue);
+      color: var(--nes-blue);
+    }
+
+    /* CRT 螢幕容器 */
+    .screen-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #000;
+      border: 6px solid #090b0f;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.9);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* CRT 掃描線與微暗角 */
+    .crt-overlay {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.18) 0px,
+          rgba(0, 0, 0, 0.18) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.48) 100%);
+      z-index: 5;
+    }
+
+    /* 畫面覆蓋層（標題 / 暫停 / 結束） */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.55);
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .logo-title {
+      font-size: clamp(24px, 5vw, 42px);
+      color: #f83800;
+      text-shadow:
+        0 4px 0 #8a1c00,
+        0 0 18px rgba(248, 56, 0, 0.65);
+      letter-spacing: 3px;
+      margin-bottom: 6px;
+    }
+
+    .logo-subtitle {
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: clamp(13px, 2.5vw, 17px);
+      font-weight: 900;
+      color: var(--nes-yellow);
+      text-shadow: 2px 2px 0 #000;
+      margin-bottom: 18px;
+      letter-spacing: 2px;
+    }
+
+    .start-btn {
+      font-family: 'Press Start 2P', 'Noto Sans TC', monospace;
+      font-size: clamp(11px, 2vw, 14px);
+      color: #000;
+      background: linear-gradient(180deg, #ffe680, #f8b800);
+      border: 3px solid #fff;
+      border-radius: 8px;
+      padding: 12px 22px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #a86b00, 0 8px 20px rgba(0, 0, 0, 0.6);
+      animation: pulseBtn 1.2s infinite;
+    }
+
+    .start-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .start-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #a86b00;
+    }
+
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .guide-box {
+      margin-top: 16px;
+      background: rgba(10, 14, 22, 0.85);
+      border: 2px solid #3cbcfc;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 12px;
+      line-height: 1.65;
+      color: #e5e7eb;
+      max-width: 92%;
+    }
+
+    .guide-box strong {
+      color: var(--nes-yellow);
+    }
+
+    /* 虛擬控制手把區（支援手機與滑鼠點擊） */
+    .gamepad-panel {
+      margin-top: 12px;
+      background: #141820;
+      border: 2px solid #2e3646;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(3, 46px);
+      gap: 4px;
+    }
+
+    .pad-btn {
+      background: linear-gradient(180deg, #3b4252, #242933);
+      border: 2px solid #5c667a;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #111;
+    }
+
+    .pad-btn:active, .pad-btn.pressed {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #111;
+      background: #4f5a70;
+      border-color: var(--nes-blue);
+    }
+
+    .pad-empty {
+      visibility: hidden;
+    }
+
+    .throttle-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .throttle-label {
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .throttle-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .fire-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      color: #fff;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.7);
+    }
+
+    .fire-btn.gun {
+      background: radial-gradient(circle at 30% 30%, #ff5c33, #c41e00);
+    }
+
+    .fire-btn.msl {
+      background: radial-gradient(circle at 30% 30%, #3cbcfc, #0058b0);
+    }
+
+    .fire-btn:active, .fire-btn.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.7);
+    }
+
+    .fire-btn small {
+      font-size: 9px;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .status-footer {
+      margin-top: 8px;
+      text-align: center;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    @media (max-width: 600px) {
+      .cabinet { padding: 8px; border-radius: 12px; }
+      .dpad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px); }
+      .fire-btn { width: 60px; height: 60px; font-size: 11px; }
+      .gamepad-panel { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cabinet">
+    <!-- 頂部街機資訊與功能鈕 -->
+    <div class="header-bar">
+      <div class="brand">
+        <span>TOP GUN</span>
+        <span class="badge">FC 8-BIT</span>
+      </div>
+      <div class="top-controls">
+        <button id="invertBtn" class="ctrl-chip" title="切換上下反轉控制（同 FC 原作）">反轉上下: 關</button>
+        <button id="muteBtn" class="ctrl-chip" title="開啟或關閉音效">音效: 開</button>
+        <button id="pauseBtn" class="ctrl-chip" title="暫停遊戲 (P)">暫停 (P)</button>
+        <button id="restartBtn" class="ctrl-chip" title="重新開始">重玩</button>
+      </div>
+    </div>
+
+    <!-- 遊戲主螢幕 (含 CRT 濾鏡) -->
+    <div class="screen-frame">
+      <canvas id="gameCanvas" width="512" height="384"></canvas>
+      <div class="crt-overlay"></div>
+
+      <!-- 標題畫面 -->
+      <div id="titleOverlay" class="overlay">
+        <div class="logo-title">TOP GUN</div>
+        <div class="logo-subtitle">捍衛戰士 • FC 網頁致敬版</div>
+        <button id="startBtn" class="start-btn">PRESS ENTER / 點擊開始</button>
+        <div class="guide-box">
+          <div><strong>移動閃避：</strong>方向鍵 / WASD（可於上方切換「反轉上下」）</div>
+          <div><strong>機槍 (Vulcan)：</strong>空白鍵 / Z &nbsp;|&nbsp; <strong>導引飛彈：</strong>X / Shift</div>
+          <div><strong>降落加減速：</strong>+ / - 或虛擬油門（降落模式）</div>
+          <div>擊落敵機後將進入經典<strong>航空母艦降落挑戰！</strong></div>
+        </div>
+      </div>
+
+      <!-- 暫停畫面 -->
+      <div id="pauseOverlay" class="overlay hidden">
+        <div class="logo-title" style="font-size: 28px; color: #f8d878;">PAUSED</div>
+        <div class="logo-subtitle">遊戲暫停中</div>
+        <button id="resumeBtn" class="start-btn">繼續遊戲 (P)</button>
+      </div>
+
+      <!-- 遊戲結束畫面 -->
+      <div id="gameOverOverlay" class="overlay hidden">
+        <div class="logo-title" style="font-size: 30px;">GAME OVER</div>
+        <div id="finalStats" class="logo-subtitle" style="line-height: 1.8;"></div>
+        <button id="retryBtn" class="start-btn">再挑戰一次</button>
+      </div>
+    </div>
+
+    <!-- 觸控/滑鼠虛擬手把 -->
+    <div class="gamepad-panel">
+      <!-- 方向鍵 -->
+      <div class="dpad" aria-label="方向控制">
+        <div class="pad-empty"></div>
+        <button class="pad-btn" data-key="ArrowUp" aria-label="上">▲</button>
+        <div class="pad-empty"></div>
+        <button class="pad-btn" data-key="ArrowLeft" aria-label="左">◀</button>
+        <div class="pad-empty"></div>
+        <button class="pad-btn" data-key="ArrowRight" aria-label="右">▶</button>
+        <div class="pad-empty"></div>
+        <button class="pad-btn" data-key="ArrowDown" aria-label="下">▼</button>
+        <div class="pad-empty"></div>
+      </div>
+
+      <!-- 油門控制（降落與飛行加減速） -->
+      <div class="throttle-group">
+        <div class="throttle-label">油門 SPD</div>
+        <div class="throttle-btns">
+          <button class="pad-btn" style="width: 56px; height: 42px; font-size: 12px;" data-key="ThrottleUp">加速+</button>
+          <button class="pad-btn" style="width: 56px; height: 42px; font-size: 12px;" data-key="ThrottleDown">減速-</button>
+        </div>
+      </div>
+
+      <!-- 武器發射鍵 -->
+      <div class="action-btns">
+        <button class="fire-btn gun" data-key="Gun">
+          機槍
+          <small>SPACE/Z</small>
+        </button>
+        <button class="fire-btn msl" data-key="Missile">
+          飛彈
+          <small>X/SHIFT</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="status-footer">
+      最高分紀錄：<span id="highScoreText">0</span> &nbsp;|&nbsp; 提示：空戰時準心靠近敵機即會自動鎖定 (LOCK ON)
+    </div>
+  </div>
+
+  <details open id="game-guide" style="width:100%;max-width:780px;margin:18px auto;padding:18px;background:#181d29;border:1px solid #394150;border-radius:12px;font-family:'Noto Sans TC',sans-serif;line-height:1.85;user-select:text">
+    <summary style="cursor:pointer;font-weight:700;color:#3cbcfc">遊戲介紹、操作教學與開發技術</summary>
+    <h2>復古第一人稱空戰</h2>
+    <p>以 FC 時代的空戰遊戲為靈感的非官方網頁致敬作品。透過第一人稱駕駛艙、像素風格、CRT 掃描線與合成音效，體驗空戰與航空母艦降落挑戰。</p>
+    <h3>空戰模式 COMBAT</h3>
+    <p>移動準星、閃避敵機與來襲飛彈；以機槍掃射敵機，準星靠近敵機時會自動鎖定（LOCK ON），再發射導引飛彈。第一關擊落 8 架敵機後進入降落挑戰。</p>
+    <h3>航空母艦降落 CARRIER LANDING</h3>
+    <p>觀察距離 DIST、目標高度 ALT 與速度 SPD，使用方向鍵對準航母，以 + / - 調整速度。依畫面提示修正航線；提示 KEEP STEADY 時保持穩定，直到距離歸零。降落成功即進入下一關。</p>
+    <h3>操作方式</h3>
+    <ul><li>開始：Enter 或點擊開始</li><li>方向控制：方向鍵 / WASD（可切換上下反轉）</li><li>機槍：Space / Z；導引飛彈：X / Shift</li><li>降落加減速：+ / - 或畫面上的油門按鈕</li><li>暫停 / 繼續：P；另有靜音及重玩按鈕</li><li>手機或平板：使用畫面下方的虛擬手把與操作按鍵</li></ul>
+    <h3>開發技術</h3>
+    <p>單一 HTML 檔案整合 HTML5 Canvas、CSS、原生 JavaScript 和 Web Audio API。包含偽 3D 海面、地平線傾斜、雷達、速度、高度、油量及飛彈顯示。最高分使用 localStorage 儲存在瀏覽器中；字型使用 Google Fonts，無需後端 API。</p>
+    <p>非官方致敬作品，與原作權利人無關。</p>
+  </details>
+  <nav aria-label="遊戲導覽" style="font:14px 'Noto Sans TC',sans-serif;padding:8px;text-align:center"><a style="color:#93c5fd" href="./">返回空戰遊戲</a>　·　<a style="color:#93c5fd" href="../">返回遊戲總覽</a></nav>
+
+  <script>
+    // =========================================================================
+    // 1. 8-bit 音效引擎 (Web Audio API 合成 Chiptune SFX)
+    // =========================================================================
+    class RetroAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      setMuted(m) {
+        this.muted = m;
+      }
+
+      playTone(freq, duration, type = 'square', volume = 0.08, slideTo = null) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
+        }
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      playNoise(duration = 0.25, volume = 0.14) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * duration;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        noise.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      gun() {
+        this.playTone(520, 0.06, 'sawtooth', 0.05, 140);
+      }
+
+      missile() {
+        this.playTone(220, 0.35, 'sawtooth', 0.08, 880);
+        this.playNoise(0.28, 0.08);
+      }
+
+      lockBeep() {
+        this.playTone(1180, 0.06, 'square', 0.05, 1320);
+      }
+
+      explosion() {
+        this.playNoise(0.38, 0.18);
+        this.playTone(120, 0.35, 'triangle', 0.14, 32);
+      }
+
+      alarm() {
+        this.playTone(900, 0.09, 'square', 0.06, 620);
+      }
+
+      landingOK() {
+        const notes = [523, 659, 784, 1046];
+        notes.forEach((n, i) => {
+          setTimeout(() => this.playTone(n, 0.16, 'square', 0.09), i * 110);
+        });
+      }
+
+      crash() {
+        this.playNoise(0.75, 0.22);
+        this.playTone(160, 0.7, 'sawtooth', 0.15, 25);
+      }
+    }
+
+    // =========================================================================
+    // 2. 遊戲核心變數與常數設定
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;   // 512
+    const H = canvas.height;  // 384
+    const HORIZON_BASE = 148; // 駕駛艙上方視窗的基準地平線
+    const COCKPIT_Y = 238;    // 駕駛艙儀表板起始 Y 座標
+
+    const audio = new RetroAudio();
+
+    const ui = {
+      titleOverlay: document.getElementById('titleOverlay'),
+      pauseOverlay: document.getElementById('pauseOverlay'),
+      gameOverOverlay: document.getElementById('gameOverOverlay'),
+      finalStats: document.getElementById('finalStats'),
+      highScoreText: document.getElementById('highScoreText'),
+      invertBtn: document.getElementById('invertBtn'),
+      muteBtn: document.getElementById('muteBtn'),
+      pauseBtn: document.getElementById('pauseBtn'),
+      restartBtn: document.getElementById('restartBtn'),
+      startBtn: document.getElementById('startBtn'),
+      resumeBtn: document.getElementById('resumeBtn'),
+      retryBtn: document.getElementById('retryBtn'),
+    };
+
+    const keys = {};
+    let virtualThrottle = 0; // -1 減速, 0 無, 1 加速
+
+    // 遊戲狀態: TITLE, COMBAT, LANDING, MESSAGE, PAUSED, GAMEOVER
+    let gameState = 'TITLE';
+    let invertedPitch = false;
+    let highScore = Number(localStorage.getItem('topgun_fc_highscore') || 0);
+    ui.highScoreText.textContent = highScore;
+
+    // 核心數據
+    let score = 0;
+    let lives = 3;
+    let stage = 1;
+    let fuel = 100;
+    let missiles = 12;
+    let alt = 420;
+    let spd = 340;
+    let roll = 0;           // 飛機滾轉傾角 (-1 ~ 1)
+    let pitch = 0;          // 俯仰角 (-1 ~ 1)
+    let waveOffset = 0;     // 滾動海面偏移
+    let screenShake = 0;
+    let flashTimer = 0;
+    let gunCooldown = 0;
+    let mslCooldown = 0;
+    let lockBeepTimer = 0;
+    let alarmTimer = 0;
+    let messageText = '';
+    let messageSub = '';
+    let messageTimer = 0;
+    let nextStateAfterMsg = 'COMBAT';
+
+    // 空戰進度
+    let killsThisStage = 0;
+    let killsRequired = 8;
+    let spawnTimer = 0;
+
+    // 物件池
+    let clouds = [];
+    let enemies = [];
+    let enemyMissiles = [];
+    let playerBullets = [];
+    let playerMissiles = [];
+    let explosions = [];
+    let lockedEnemy = null;
+
+    // 降落模式變數
+    let carrier = {
+      dist: 1000,      // 距離 (公尺)
+      offsetX: 0,      // 相對航母跑道中心 X 偏移 (-1 ~ 1)
+      targetAlt: 200,  // 目標高度
+      targetSpd: 280,  // 目標速度
+      wind: 0,         // 側風干擾
+    };
+
+    // 初始化背景雲朵
+    function initClouds() {
+      clouds = [];
+      for (let i = 0; i < 8; i++) {
+        clouds.push({
+          x: Math.random() * W,
+          y: 25 + Math.random() * 85,
+          w: 36 + Math.random() * 44,
+          h: 10 + Math.random() * 10,
+          speed: 0.4 + Math.random() * 0.8,
+        });
+      }
+    }
+    initClouds();
+
+    // =========================================================================
+    // 3. 狀態切換與重置
+    // =========================================================================
+    function startGame() {
+      audio.init();
+      score = 0;
+      lives = 3;
+      stage = 1;
+      fuel = 100;
+      missiles = 12;
+      killsThisStage = 0;
+      killsRequired = 8;
+      resetPlayerMotion();
+      clearEntities();
+      gameState = 'COMBAT';
+      ui.titleOverlay.classList.add('hidden');
+      ui.pauseOverlay.classList.add('hidden');
+      ui.gameOverOverlay.classList.add('hidden');
+    }
+
+    function resetPlayerMotion() {
+      alt = 420;
+      spd = 340;
+      roll = 0;
+      pitch = 0;
+      screenShake = 0;
+      flashTimer = 0;
+      lockedEnemy = null;
+    }
+
+    function clearEntities() {
+      enemies = [];
+      enemyMissiles = [];
+      playerBullets = [];
+      playerMissiles = [];
+      explosions = [];
+    }
+
+    function startLandingPhase() {
+      clearEntities();
+      gameState = 'LANDING';
+      carrier.dist = 1000;
+      carrier.offsetX = (Math.random() > 0.5 ? 1 : -1) * (0.25 + Math.random() * 0.2);
+      carrier.targetAlt = 200;
+      carrier.targetSpd = 280;
+      carrier.wind = (Math.random() - 0.5) * (0.04 + stage * 0.015);
+      alt = 290 + Math.floor(Math.random() * 60);
+      spd = 340;
+      roll = 0;
+      pitch = 0;
+    }
+
+    function showBanner(text, sub, duration, nextState) {
+      messageText = text;
+      messageSub = sub;
+      messageTimer = duration;
+      nextStateAfterMsg = nextState;
+      gameState = 'MESSAGE';
+    }
+
+    function triggerGameOver() {
+      gameState = 'GAMEOVER';
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('topgun_fc_highscore', highScore);
+        ui.highScoreText.textContent = highScore;
+      }
+      ui.finalStats.innerHTML = `最終分數 SCORE：${score}<br>最高紀錄 HIGH：${highScore}<br>抵達關卡 STAGE：${stage}`;
+      ui.gameOverOverlay.classList.remove('hidden');
+    }
+
+    function togglePause() {
+      if (gameState === 'COMBAT' || gameState === 'LANDING') {
+        prevStateBeforePause = gameState;
+        gameState = 'PAUSED';
+        ui.pauseOverlay.classList.remove('hidden');
+      } else if (gameState === 'PAUSED') {
+        gameState = prevStateBeforePause || 'COMBAT';
+        ui.pauseOverlay.classList.add('hidden');
+      }
+    }
+    let prevStateBeforePause = 'COMBAT';
+
+    // =========================================================================
+    // 4. 輸入事件綁定 (鍵盤 + 觸控虛擬按鈕)
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', ' '].includes(e.key)) {
+        e.preventDefault();
+      }
+      keys[e.code] = true;
+      keys[e.key] = true;
+
+      if (e.code === 'Enter' && (gameState === 'TITLE' || gameState === 'GAMEOVER')) {
+        startGame();
+      } else if (e.code === 'KeyP') {
+        togglePause();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+      keys[e.key] = false;
+    });
+
+    ui.startBtn.addEventListener('click', startGame);
+    ui.retryBtn.addEventListener('click', startGame);
+    ui.resumeBtn.addEventListener('click', togglePause);
+    ui.pauseBtn.addEventListener('click', togglePause);
+    ui.restartBtn.addEventListener('click', startGame);
+
+    ui.invertBtn.addEventListener('click', () => {
+      invertedPitch = !invertedPitch;
+      ui.invertBtn.textContent = `反轉上下: ${invertedPitch ? '開' : '關'}`;
+      ui.invertBtn.classList.toggle('active', invertedPitch);
+    });
+
+    ui.muteBtn.addEventListener('click', () => {
+      const nextMuted = !audio.muted;
+      audio.setMuted(nextMuted);
+      ui.muteBtn.textContent = `音效: ${nextMuted ? '關' : '開'}`;
+      ui.muteBtn.classList.toggle('active', !nextMuted);
+    });
+
+    // 虛擬手把按鈕支援滑鼠與觸控
+    document.querySelectorAll('[data-key]').forEach((btn) => {
+      const k = btn.getAttribute('data-key');
+      const down = (e) => {
+        e.preventDefault();
+        audio.init();
+        btn.classList.add('pressed');
+        if (k === 'Gun') keys['Space'] = true;
+        else if (k === 'Missile') keys['KeyX'] = true;
+        else if (k === 'ThrottleUp') virtualThrottle = 1;
+        else if (k === 'ThrottleDown') virtualThrottle = -1;
+        else keys[k] = true;
+      };
+      const up = (e) => {
+        e.preventDefault();
+        btn.classList.remove('pressed');
+        if (k === 'Gun') keys['Space'] = false;
+        else if (k === 'Missile') keys['KeyX'] = false;
+        else if (k === 'ThrottleUp' || k === 'ThrottleDown') virtualThrottle = 0;
+        else keys[k] = false;
+      };
+      btn.addEventListener('mousedown', down);
+      btn.addEventListener('mouseup', up);
+      btn.addEventListener('mouseleave', up);
+      btn.addEventListener('touchstart', down, { passive: false });
+      btn.addEventListener('touchend', up, { passive: false });
+      btn.addEventListener('touchcancel', up, { passive: false });
+    });
+
+    // 讀取統一的方向輸入
+    function getMoveInput() {
+      const left = keys['ArrowLeft'] || keys['KeyA'];
+      const right = keys['ArrowRight'] || keys['KeyD'];
+      let up = keys['ArrowUp'] || keys['KeyW'];
+      let down = keys['ArrowDown'] || keys['KeyS'];
+      if (invertedPitch) {
+        const tmp = up; up = down; down = tmp;
+      }
+      return { left, right, up, down };
+    }
+
+    // =========================================================================
+    // 5. 遊戲邏輯更新 (Update)
+    // =========================================================================
+    let lastTime = 0;
+    function loop(timestamp) {
+      const dt = Math.min(0.05, (timestamp - lastTime) / 1000 || 0.016);
+      lastTime = timestamp;
+
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    function update(dt) {
+      // 背景雲與海面在標題畫面也會流動
+      waveOffset = (waveOffset + dt * (spd * 0.025)) % 1;
+      clouds.forEach((c) => {
+        c.x -= (c.speed + roll * 1.6) * 28 * dt;
+        if (c.x + c.w < 0) c.x = W + 20;
+        if (c.x > W + 40) c.x = -c.w;
+      });
+
+      if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 18);
+      if (flashTimer > 0) flashTimer = Math.max(0, flashTimer - dt);
+
+      if (gameState === 'TITLE' || gameState === 'PAUSED' || gameState === 'GAMEOVER') {
+        if (gameState === 'TITLE') {
+          roll = Math.sin(performance.now() * 0.0008) * 0.25;
+          pitch = Math.sin(performance.now() * 0.0012) * 0.12;
+        }
+        return;
+      }
+
+      if (gameState === 'MESSAGE') {
+        messageTimer -= dt;
+        updateExplosions(dt);
+        if (messageTimer <= 0) {
+          if (nextStateAfterMsg === 'LANDING') {
+            startLandingPhase();
+          } else if (nextStateAfterMsg === 'NEXT_STAGE') {
+            stage++;
+            killsThisStage = 0;
+            killsRequired = 8 + (stage - 1) * 2;
+            missiles = Math.min(20, missiles + 8);
+            fuel = 100;
+            resetPlayerMotion();
+            gameState = 'COMBAT';
+          } else if (nextStateAfterMsg === 'GAMEOVER') {
+            triggerGameOver();
+          } else if (nextStateAfterMsg === 'RETRY_LANDING') {
+            startLandingPhase();
+          } else {
+            gameState = 'COMBAT';
+          }
+        }
+        return;
+      }
+
+      if (gameState === 'COMBAT') {
+        updateCombat(dt);
+      } else if (gameState === 'LANDING') {
+        updateLanding(dt);
+      }
+      updateExplosions(dt);
+    }
+
+    function updateCombat(dt) {
+      const move = getMoveInput();
+
+      // 操控滾轉與俯仰
+      if (move.left) roll = Math.max(-1, roll - dt * 2.6);
+      else if (move.right) roll = Math.min(1, roll + dt * 2.6);
+      else roll *= Math.pow(0.08, dt);
+
+      if (move.up) pitch = Math.max(-1, pitch - dt * 2.4);
+      else if (move.down) pitch = Math.min(1, pitch + dt * 2.4);
+      else pitch *= Math.pow(0.1, dt);
+
+      // 油門加減速
+      const thrUp = keys['Equal'] || keys['NumpadAdd'] || virtualThrottle === 1;
+      const thrDown = keys['Minus'] || keys['NumpadSubtract'] || virtualThrottle === -1;
+      if (thrUp) spd = Math.min(580, spd + dt * 160);
+      if (thrDown) spd = Math.max(220, spd - dt * 160);
+
+      // 高度隨俯仰變化
+      alt = Math.max(120, Math.min(850, alt - pitch * dt * 140));
+
+      // 油量消耗
+      fuel = Math.max(0, fuel - dt * (0.55 + (spd / 580) * 0.4));
+      if (fuel <= 0) {
+        damagePlayer('FUEL EMPTY! 油料耗盡');
+        fuel = 50;
+      }
+
+      // 武器冷卻
+      if (gunCooldown > 0) gunCooldown -= dt;
+      if (mslCooldown > 0) mslCooldown -= dt;
+
+      // 機槍射擊
+      if ((keys['Space'] || keys['KeyZ']) && gunCooldown <= 0) {
+        gunCooldown = 0.095;
+        audio.gun();
+        playerBullets.push({
+          x: W / 2 - 22, y: COCKPIT_Y - 12,
+          tx: W / 2, ty: HORIZON_BASE + pitch * 26,
+          t: 0,
+        });
+        playerBullets.push({
+          x: W / 2 + 22, y: COCKPIT_Y - 12,
+          tx: W / 2, ty: HORIZON_BASE + pitch * 26,
+          t: 0,
+        });
+      }
+
+      // 自動鎖定敵機（距離準心最近且夠近的敵機）
+      lockedEnemy = null;
+      let bestDist = 72;
+      const crossX = W / 2;
+      const crossY = HORIZON_BASE + pitch * 26;
+      enemies.forEach((e) => {
+        const dx = e.x - crossX;
+        const dy = e.y - crossY;
+        const d = Math.hypot(dx, dy);
+        if (e.z > 0.15 && d < bestDist) {
+          bestDist = d;
+          lockedEnemy = e;
+        }
+      });
+
+      if (lockedEnemy) {
+        lockBeepTimer -= dt;
+        if (lockBeepTimer <= 0) {
+          lockBeepTimer = 0.25;
+          audio.lockBeep();
+        }
+      }
+
+      // 發射導引飛彈
+      if ((keys['KeyX'] || keys['ShiftLeft'] || keys['ShiftRight']) && mslCooldown <= 0 && missiles > 0) {
+        mslCooldown = 0.6;
+        missiles--;
+        audio.missile();
+        playerMissiles.push({
+          x: W / 2,
+          y: COCKPIT_Y - 10,
+          z: 0,
+          target: lockedEnemy,
+        });
+      }
+
+      // 生成敵機
+      spawnTimer -= dt;
+      const maxEnemies = Math.min(4, 1 + Math.floor(stage / 2));
+      if (spawnTimer <= 0 && enemies.length < maxEnemies) {
+        spawnTimer = Math.max(0.8, 2.2 - stage * 0.18);
+        enemies.push({
+          x: 90 + Math.random() * (W - 180),
+          y: 75 + Math.random() * 80,
+          z: 0.08, // 0.08 (遠) -> 1.0 (貼臉)
+          vx: (Math.random() - 0.5) * 90,
+          vy: (Math.random() - 0.5) * 40,
+          hp: 2,
+          fireTimer: 1.0 + Math.random() * 1.4,
+        });
+      }
+
+      // 更新玩家機槍子彈
+      for (let i = playerBullets.length - 1; i >= 0; i--) {
+        const b = playerBullets[i];
+        b.t += dt * 4.5;
+        if (b.t >= 1) {
+          // 判定是否擊中準心附近的敵機
+          for (let j = enemies.length - 1; j >= 0; j--) {
+            const e = enemies[j];
+            const hitR = 16 + e.z * 28;
+            if (Math.hypot(e.x - b.tx, e.y - b.ty) < hitR) {
+              e.hp -= 1;
+              if (e.hp <= 0) destroyEnemy(j);
+              break;
+            }
+          }
+          playerBullets.splice(i, 1);
+        }
+      }
+
+      // 更新玩家導引飛彈
+      for (let i = playerMissiles.length - 1; i >= 0; i--) {
+        const m = playerMissiles[i];
+        m.z += dt * 1.65;
+        if (m.target && enemies.includes(m.target)) {
+          m.x += (m.target.x - m.x) * dt * 8;
+          m.y += (m.target.y - m.y) * dt * 8;
+          if (Math.hypot(m.target.x - m.x, m.target.y - m.y) < 22 + m.target.z * 26) {
+            const idx = enemies.indexOf(m.target);
+            if (idx !== -1) destroyEnemy(idx);
+            playerMissiles.splice(i, 1);
+            continue;
+          }
+        } else {
+          m.y -= dt * 120;
+        }
+        if (m.z > 1.1) playerMissiles.splice(i, 1);
+      }
+
+      // 更新敵機位置與攻擊
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        e.z += dt * (0.22 + stage * 0.035);
+        // 受玩家滾轉與俯仰影響產生相對位移
+        e.x += (e.vx - roll * 190) * dt;
+        e.y += (e.vy - pitch * 110) * dt;
+
+        // 邊界彈性
+        if (e.x < 40 || e.x > W - 40) e.vx *= -1;
+        if (e.y < 36 || e.y > COCKPIT_Y - 40) e.vy *= -1;
+
+        // 敵機發射飛彈
+        e.fireTimer -= dt;
+        if (e.fireTimer <= 0 && e.z > 0.25 && e.z < 0.78) {
+          e.fireTimer = Math.max(1.2, 2.5 - stage * 0.15);
+          enemyMissiles.push({
+            x: e.x,
+            y: e.y,
+            z: e.z,
+          });
+          audio.alarm();
+        }
+
+        // 敵機飛過或撞擊
+        if (e.z > 1.05) {
+          if (Math.hypot(e.x - W / 2, e.y - (HORIZON_BASE + 10)) < 48) {
+            damagePlayer('COLLISION! 擦撞敵機');
+          }
+          enemies.splice(i, 1);
+        }
+      }
+
+      // 更新敵方飛彈
+      if (enemyMissiles.length > 0) {
+        alarmTimer += dt;
+        if (alarmTimer > 0.35) {
+          alarmTimer = 0;
+          audio.alarm();
+        }
+      }
+      for (let i = enemyMissiles.length - 1; i >= 0; i--) {
+        const em = enemyMissiles[i];
+        em.z += dt * (0.65 + stage * 0.06);
+        // 玩家左右上下閃避會讓敵方飛彈偏移
+        em.x -= roll * 250 * dt;
+        em.y -= pitch * 150 * dt;
+        // 微微追蹤中心
+        em.x += (W / 2 - em.x) * dt * 0.8;
+        em.y += (HORIZON_BASE + 20 - em.y) * dt * 0.6;
+
+        if (em.z >= 1.0) {
+          const hit = Math.hypot(em.x - W / 2, em.y - (HORIZON_BASE + 20)) < 44;
+          if (hit) {
+            damagePlayer('MISSILE HIT! 遭到擊中');
+          }
+          enemyMissiles.splice(i, 1);
+        }
+      }
+    }
+
+    function destroyEnemy(index) {
+      const e = enemies[index];
+      if (!e) return;
+      audio.explosion();
+      screenShake = 8;
+      score += 500;
+      killsThisStage++;
+      explosions.push({
+        x: e.x,
+        y: e.y,
+        r: 12 + e.z * 28,
+        t: 0,
+      });
+      enemies.splice(index, 1);
+
+      // 擊落目標數量後進入航空母艦降落關卡
+      if (killsThisStage >= killsRequired) {
+        showBanner('CARRIER AHEAD', `擊落 ${killsRequired} 架！準備降落航母`, 2.0, 'LANDING');
+      }
+    }
+
+    function damagePlayer(reason) {
+      audio.crash();
+      screenShake = 14;
+      flashTimer = 0.25;
+      lives--;
+      enemyMissiles = [];
+      if (lives <= 0) {
+        showBanner('SHOT DOWN!', reason, 1.8, 'GAMEOVER');
+      } else {
+        showBanner('DAMAGE!', `${reason} (剩餘生命 ${lives})`, 1.4, 'COMBAT');
+      }
+    }
+
+    function updateLanding(dt) {
+      const move = getMoveInput();
+
+      // 左右對準航母（包含側風干擾）
+      if (move.left) {
+        roll = Math.max(-1, roll - dt * 2.5);
+        carrier.offsetX += dt * 0.55;
+      } else if (move.right) {
+        roll = Math.min(1, roll + dt * 2.5);
+        carrier.offsetX -= dt * 0.55;
+      } else {
+        roll *= Math.pow(0.08, dt);
+      }
+      carrier.offsetX += carrier.wind * dt;
+      carrier.offsetX = Math.max(-1.2, Math.min(1.2, carrier.offsetX));
+
+      // 上下調整高度
+      if (move.up) {
+        pitch = Math.max(-0.8, pitch - dt * 2.0);
+        alt = Math.max(80, alt - dt * 110);
+      } else if (move.down) {
+        pitch = Math.min(0.8, pitch + dt * 2.0);
+        alt = Math.min(480, alt + dt * 110);
+      } else {
+        pitch *= Math.pow(0.1, dt);
+      }
+
+      // 速度調整 (支援 +/- 或虛擬油門鈕)
+      const thrUp = keys['Equal'] || keys['NumpadAdd'] || virtualThrottle === 1;
+      const thrDown = keys['Minus'] || keys['NumpadSubtract'] || virtualThrottle === -1;
+      if (thrUp) spd = Math.min(450, spd + dt * 120);
+      if (thrDown) spd = Math.max(160, spd - dt * 120);
+
+      // 距離遞減
+      carrier.dist = Math.max(0, carrier.dist - dt * (spd * 0.35));
+
+      // 降落判定
+      if (carrier.dist <= 0) {
+        const altDiff = Math.abs(alt - carrier.targetAlt);
+        const spdDiff = Math.abs(spd - carrier.targetSpd);
+        const alignDiff = Math.abs(carrier.offsetX);
+
+        if (altDiff <= 60 && spdDiff <= 65 && alignDiff <= 0.28) {
+          audio.landingOK();
+          score += 2000 * stage;
+          showBanner('LANDING OK!', `降落成功！+${2000 * stage} 分`, 2.4, 'NEXT_STAGE');
+        } else {
+          audio.crash();
+          screenShake = 16;
+          lives--;
+          if (lives <= 0) {
+            showBanner('CRASH! 墜海!', '未對準航母或速度高度錯誤', 2.0, 'GAMEOVER');
+          } else {
+            showBanner('CRASH! 墜海!', `重新嘗試降落 (生命 ${lives})`, 2.0, 'RETRY_LANDING');
+          }
+        }
+      }
+    }
+
+    function updateExplosions(dt) {
+      for (let i = explosions.length - 1; i >= 0; i--) {
+        explosions[i].t += dt * 2.4;
+        if (explosions[i].t >= 1) explosions.splice(i, 1);
+      }
+    }
+
+    // =========================================================================
+    // 6. 畫面繪製 (8-bit 駕駛艙視角 Render)
+    // =========================================================================
+    function render() {
+      ctx.save();
+      if (screenShake > 0) {
+        const sx = (Math.random() - 0.5) * screenShake;
+        const sy = (Math.random() - 0.5) * screenShake;
+        ctx.translate(sx, sy);
+      }
+
+      // 1) 上半部天空與偽 3D 海面
+      drawSkyAndOcean();
+
+      // 2) 依據模式繪製航母或敵機
+      if (gameState === 'LANDING') {
+        drawCarrier();
+      } else {
+        drawEnemiesAndWeapons();
+      }
+
+      // 3) 繪製爆炸動畫
+      drawExplosions();
+
+      // 4) 繪製第一人稱駕駛艙外框與準心
+      drawHUDAndCrosshair();
+
+      // 5) 繪製下半部像素風格儀表板
+      drawCockpitDashboard();
+
+      // 6) 受擊紅閃特效
+      if (flashTimer > 0) {
+        ctx.fillStyle = `rgba(248, 56, 0, ${flashTimer * 1.4})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // 7) 訊息橫幅
+      if (gameState === 'MESSAGE') {
+        ctx.fillStyle = 'rgba(0,0,0,0.68)';
+        ctx.fillRect(46, 86, W - 92, 82);
+        ctx.strokeStyle = '#f8d878';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(46, 86, W - 92, 82);
+
+        ctx.fillStyle = '#f8d878';
+        ctx.font = 'bold 24px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(messageText, W / 2, 122);
+
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+        ctx.fillText(messageSub, W / 2, 150);
+      }
+
+      ctx.restore();
+    }
+
+    function drawSkyAndOcean() {
+      const horizonY = HORIZON_BASE + pitch * 26;
+
+      // 天空背景（8-bit 經典深藍到淺藍）
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+      skyGrad.addColorStop(0, '#002888');
+      skyGrad.addColorStop(0.6, '#0068d8');
+      skyGrad.addColorStop(1, '#3cbcfc');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, COCKPIT_Y);
+
+      // 旋轉地平線繪製海面
+      ctx.save();
+      ctx.translate(W / 2, horizonY);
+      ctx.rotate(-roll * 0.22);
+
+      // 遠方雲朵
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      clouds.forEach((c) => {
+        const cx = c.x - W / 2;
+        const cy = c.y - horizonY;
+        ctx.fillRect(cx, cy, c.w, c.h);
+        ctx.fillRect(cx + 8, cy - 6, c.w - 16, 6);
+      });
+
+      // 海面底色
+      ctx.fillStyle = '#0038a8';
+      ctx.fillRect(-W, 0, W * 2, H);
+
+      // 偽 3D 橫向海浪條紋
+      for (let i = 0; i < 12; i++) {
+        const p = (i + waveOffset) / 12;
+        const y = p * p * 165;
+        ctx.fillStyle = i % 2 === 0 ? '#0058d8' : '#002c88';
+        ctx.fillRect(-W, y, W * 2, Math.max(2, p * 14));
+      }
+
+      // 透視垂直格線（速度感）
+      ctx.strokeStyle = 'rgba(60, 188, 252, 0.35)';
+      ctx.lineWidth = 1.5;
+      for (let i = -6; i <= 6; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * 22, 0);
+        ctx.lineTo(i * 140, 180);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawEnemiesAndWeapons() {
+      // 玩家機槍彈道
+      playerBullets.forEach((b) => {
+        const x = b.x + (b.tx - b.x) * b.t;
+        const y = b.y + (b.ty - b.y) * b.t;
+        ctx.fillStyle = '#fff394';
+        ctx.fillRect(x - 2, y - 2, 4, 4);
+      });
+
+      // 敵機 (由遠到近繪製)
+      const sorted = [...enemies].sort((a, b) => a.z - b.z);
+      sorted.forEach((e) => {
+        const scale = 0.25 + e.z * 1.45;
+        ctx.save();
+        ctx.translate(e.x, e.y);
+        ctx.scale(scale, scale);
+
+        // MiG 戰機像素輪廓
+        ctx.fillStyle = '#cfd8dc';
+        ctx.fillRect(-18, -2, 36, 4);   // 主翼
+        ctx.fillStyle = '#90a4ae';
+        ctx.fillRect(-8, -5, 16, 10);   // 機身
+        ctx.fillStyle = '#f83800';
+        ctx.fillRect(-2, -11, 4, 7);    // 尾翼紅標
+        ctx.fillStyle = '#3cbcfc';
+        ctx.fillRect(-4, -3, 8, 4);     // 座艙
+
+        // 被鎖定框
+        if (e === lockedEnemy) {
+          ctx.strokeStyle = '#f83800';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(-22, -16, 44, 30);
+        }
+        ctx.restore();
+      });
+
+      // 玩家導引飛彈
+      playerMissiles.forEach((m) => {
+        const sz = Math.max(3, 12 * (1 - m.z * 0.6));
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(m.x - sz / 2, m.y - sz / 2, sz, sz);
+        ctx.fillStyle = '#f8b800';
+        ctx.fillRect(m.x - sz / 3, m.y + sz / 2, sz * 0.66, sz * 0.8);
+      });
+
+      // 敵方飛彈
+      enemyMissiles.forEach((em) => {
+        const sz = 4 + em.z * 14;
+        ctx.fillStyle = (Math.floor(performance.now() / 60) % 2 === 0) ? '#f83800' : '#ffe680';
+        ctx.beginPath();
+        ctx.arc(em.x, em.y, sz / 2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function drawCarrier() {
+      const progress = 1 - carrier.dist / 1000; // 0 (遠) -> 1 (近)
+      const horizonY = HORIZON_BASE + pitch * 26;
+      const cy = horizonY + 12 + progress * 62;
+      const cx = W / 2 + carrier.offsetX * 190 * (0.35 + progress * 0.9);
+      const scale = 0.25 + progress * 2.2;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+
+      // 航母甲板
+      ctx.fillStyle = '#4b5563';
+      ctx.beginPath();
+      ctx.moveTo(-26, -4);
+      ctx.lineTo(26, -4);
+      ctx.lineTo(54, 18);
+      ctx.lineTo(-54, 18);
+      ctx.closePath();
+      ctx.fill();
+
+      // 跑道中心線
+      ctx.strokeStyle = '#ffe680';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(0, -3);
+      ctx.lineTo(0, 17);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 艦島
+      ctx.fillStyle = '#374151';
+      ctx.fillRect(18, -16, 12, 14);
+      ctx.fillStyle = '#f83800';
+      ctx.fillRect(22, -20, 4, 4);
+
+      ctx.restore();
+    }
+
+    function drawExplosions() {
+      explosions.forEach((ex) => {
+        const radius = ex.r * (0.4 + ex.t * 1.4);
+        ctx.fillStyle = ex.t < 0.4 ? '#fff' : (ex.t < 0.7 ? '#f8d878' : '#f83800');
+        ctx.beginPath();
+        ctx.arc(ex.x, ex.y, radius * (1 - ex.t * 0.4), 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function drawHUDAndCrosshair() {
+      const blink = Math.floor(performance.now() / 200) % 2 === 0;
+
+      // 頂部 HUD 數據列
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.fillRect(0, 0, W, 24);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 11px "Press Start 2P", "Noto Sans TC", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`分數:${score}`, 10, 16);
+      ctx.textAlign = 'center';
+      ctx.fillText(`關卡:${stage}`, W / 2, 16);
+      ctx.textAlign = 'right';
+      ctx.fillText(`生命:${'▲'.repeat(Math.max(0, lives))}`, W - 10, 16);
+
+      if (gameState === 'COMBAT') {
+        // 準心
+        const cx = W / 2;
+        const cy = HORIZON_BASE + pitch * 26;
+        ctx.strokeStyle = lockedEnemy ? '#f83800' : '#00e800';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 18, cy); ctx.lineTo(cx - 6, cy);
+        ctx.moveTo(cx + 6, cy); ctx.lineTo(cx + 18, cy);
+        ctx.moveTo(cx, cy - 16); ctx.lineTo(cx, cy - 5);
+        ctx.moveTo(cx, cy + 5); ctx.lineTo(cx, cy + 16);
+        ctx.stroke();
+
+        // 剩餘敵機目標數
+        ctx.fillStyle = '#f8d878';
+        ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`剩餘目標: ${Math.max(0, killsRequired - killsThisStage)}`, 10, 42);
+
+        // 飛彈來襲警告
+        if (enemyMissiles.length > 0 && blink) {
+          ctx.fillStyle = '#f83800';
+          ctx.font = 'bold 18px "Press Start 2P", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('MISSILE!', W / 2, 56);
+        }
+      } else if (gameState === 'LANDING') {
+        // 經典 FC 降落提示訊息
+        ctx.fillStyle = '#ffe680';
+        ctx.font = 'bold 12px "Press Start 2P", "Noto Sans TC", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`距離 DIST: ${Math.round(carrier.dist)}`, W / 2, 42);
+        ctx.fillText(`目標 ALT:${carrier.targetAlt}  SPD:${carrier.targetSpd}`, W / 2, 60);
+
+        // 閃爍方向指導
+        const cues = [];
+        if (alt > carrier.targetAlt + 35) cues.push('UP! (降低高度)');
+        else if (alt < carrier.targetAlt - 35) cues.push('DOWN! (拉高高度)');
+        if (carrier.offsetX > 0.14) cues.push('LEFT! (向左對準)');
+        else if (carrier.offsetX < -0.14) cues.push('RIGHT! (向右對準)');
+        if (spd < carrier.targetSpd - 35) cues.push('SPEED UP! (加速)');
+        else if (spd > carrier.targetSpd + 35) cues.push('SLOW DOWN! (減速)');
+
+        if (blink && cues.length > 0) {
+          ctx.fillStyle = '#f83800';
+          ctx.font = 'bold 15px "Noto Sans TC", monospace';
+          ctx.fillText(cues[0], W / 2, 90);
+        } else if (cues.length === 0) {
+          ctx.fillStyle = '#00e800';
+          ctx.font = 'bold 16px "Noto Sans TC", monospace';
+          ctx.fillText('KEEP STEADY! 保持航線', W / 2, 90);
+        }
+      }
+    }
+
+    function drawCockpitDashboard() {
+      // 駕駛艙外框遮罩
+      ctx.fillStyle = '#1f242e';
+      ctx.fillRect(0, COCKPIT_Y, W, H - COCKPIT_Y);
+      ctx.fillStyle = '#374151';
+      ctx.fillRect(0, COCKPIT_Y, W, 6);
+
+      // 左右斜角支柱
+      ctx.fillStyle = '#181c24';
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(28, 0); ctx.lineTo(0, COCKPIT_Y); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(W, 0); ctx.lineTo(W - 28, 0); ctx.lineTo(W, COCKPIT_Y); ctx.closePath(); ctx.fill();
+
+      // 左側：雷達螢幕
+      ctx.fillStyle = '#001a00';
+      ctx.fillRect(22, COCKPIT_Y + 18, 118, 108);
+      ctx.strokeStyle = '#00e800';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(22, COCKPIT_Y + 18, 118, 108);
+      // 雷達圓圈與中心點
+      const rx = 81;
+      const ry = COCKPIT_Y + 72;
+      ctx.strokeStyle = 'rgba(0, 232, 0, 0.35)';
+      ctx.beginPath(); ctx.arc(rx, ry, 42, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(rx, ry, 20, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(rx - 2, ry - 2, 4, 4);
+      // 敵機紅點
+      ctx.fillStyle = '#f83800';
+      enemies.forEach((e) => {
+        const bx = rx + ((e.x - W / 2) / (W / 2)) * 42;
+        const by = ry - (1 - e.z) * 44;
+        ctx.fillRect(bx - 2, by - 2, 5, 5);
+      });
+
+      // 中央：高度 ALT、速度 SPD、油量 FUEL 儀表板
+      ctx.fillStyle = '#0d1117';
+      ctx.fillRect(156, COCKPIT_Y + 18, 200, 108);
+      ctx.strokeStyle = '#4b5563';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(156, COCKPIT_Y + 18, 200, 108);
+
+      ctx.font = 'bold 13px "Noto Sans TC", monospace';
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = '#3cbcfc';
+      ctx.fillText(`高度 ALT`, 170, COCKPIT_Y + 42);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(`${Math.round(alt)}`, 270, COCKPIT_Y + 42);
+
+      ctx.fillStyle = '#ffe680';
+      ctx.fillText(`速度 SPD`, 170, COCKPIT_Y + 70);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(`${Math.round(spd)}`, 270, COCKPIT_Y + 70);
+
+      ctx.fillStyle = '#00e800';
+      ctx.fillText(`油量 FUEL`, 170, COCKPIT_Y + 98);
+      // 油量條
+      ctx.fillStyle = '#222';
+      ctx.fillRect(170, COCKPIT_Y + 106, 170, 10);
+      ctx.fillStyle = fuel > 25 ? '#00e800' : '#f83800';
+      ctx.fillRect(170, COCKPIT_Y + 106, (fuel / 100) * 170, 10);
+
+      // 右側：武器與警示燈
+      ctx.fillStyle = '#0d1117';
+      ctx.fillRect(372, COCKPIT_Y + 18, 118, 108);
+      ctx.strokeStyle = '#4b5563';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(372, COCKPIT_Y + 18, 118, 108);
+
+      // 鎖定警告燈
+      const isLock = Boolean(lockedEnemy);
+      ctx.fillStyle = isLock ? '#f83800' : '#3a110a';
+      ctx.fillRect(386, COCKPIT_Y + 30, 90, 26);
+      ctx.fillStyle = isLock ? '#fff' : '#884433';
+      ctx.font = 'bold 11px "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('LOCK ON', 431, COCKPIT_Y + 47);
+
+      // 飛彈數量 MSL
+      ctx.fillStyle = '#3cbcfc';
+      ctx.font = 'bold 13px "Noto Sans TC", monospace';
+      ctx.fillText(`飛彈 MSL`, 431, COCKPIT_Y + 82);
+      ctx.fillStyle = missiles > 0 ? '#fff' : '#f83800';
+      ctx.font = 'bold 18px "Press Start 2P", monospace';
+      ctx.fillText(`${missiles}`, 431, COCKPIT_Y + 110);
+    }
+
+    // 啟動遊戲主迴圈
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
